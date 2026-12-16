@@ -27,11 +27,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.advisor_suppressions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.advisor_suppressions : (
         v.ttl == null || (can(regex("^(?:[0-9]{1,2}:)?[0-9]{2}:[0-9]{2}:[0-9]{2}$", v.ttl)))
       )
     ])
     error_message = "[from validate.Duration: must match ^(?:[0-9]{1,2}:)?[0-9]{2}:[0-9]{2}:[0-9]{2}$]"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
